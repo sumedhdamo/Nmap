@@ -1,0 +1,8 @@
+Select-String "Up" nmap.gnmap |
+ForEach-Object {
+  $_ -match "Host:\s+(\S+)\s+\(([\d\.]+)\)" | Out-Null
+  [PSCustomObject]@{
+    Hostname = $matches[1]
+    IP       = $matches[2]
+  }
+} | Export-Csv nmap-results.csv -NoTypeInformation
