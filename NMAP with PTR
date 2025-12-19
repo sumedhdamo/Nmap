@@ -1,3 +1,10 @@
+nmap -sn -R 192.168.1.0/24 -oG nmap.gnmap
+
+
+-----------------------------------------------------------------------------------
+
+
+
 Select-String "Up" nmap.gnmap |
 ForEach-Object {
   $_ -match "Host:\s+(\S+)\s+\(([\d\.]+)\)" | Out-Null
