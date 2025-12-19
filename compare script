@@ -1,0 +1,13 @@
+$nmap = Import-Csv "C:\Temp\nmap-results.csv"
+$dhcp = Import-Csv "C:\Temp\pcs-dhcp.csv"
+
+$result = foreach ($n in $nmap) {
+    $match = $dhcp | Where-Object { $_.'Client IP Address' -eq $n.IP }
+
+    [PSCustomObject]@{
+        IP       = $n.IP
+        Hostname = if ($match) { $match.Name } else { "Not in DHCP" }
+    }
+}
+
+$result | Export-Csv "C:\Temp\nmap-dhcp-mapped.csv" -NoTypeInformation
