@@ -1,0 +1,14 @@
+nmap -sn -R 192.168.1.0/24 -oG nmap.gnmap
+
+
+
+---------------------------------------------------------------------------------------------
+
+Select-String "Status: Up" nmap.gnmap |
+ForEach-Object {
+  $_ -match "Host:\s+([\d\.]+)" | Out-Null
+  [PSCustomObject]@{
+    Hostname = "Unknown"
+    IP       = $matches[1]
+  }
+} | Export-Csv nmap-results.csv -NoTypeInformation
