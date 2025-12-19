@@ -1,0 +1,28 @@
+# Paths
+$nmapFile = "C:\Temp\nmap-dhcp-mapped.csv"
+$rmmFile  = "C:\Temp\rmm-list.csv"
+
+# Import CSVs
+$nmap = Import-Csv $nmapFile
+$rmm  = Import-Csv $rmmFile
+
+# Normalize RMM names (use Name column)
+$rmmNames = $rmm.Name | ForEach-Object { $_.ToUpper().Trim() }
+
+# Compare
+$comparison = foreach ($row in $nmap) {
+    $host = $row.Hostname.ToUpper().Trim()
+
+    [PSCustomObject]@{
+        Hostname      = $row.Hostname
+        IP            = $row.IP
+        InRMM         = if ($rmmNames -contains $host) { "Yes" } else { "No" }
+    }
+}
+
+# Export results
+$comparison | Export-Csv "C:\Temp\nmap-vs-rmm.csv" -NoTypeInformation
+
+# Also export only missing ones
+$comparison | Where-Object { $_.InRMM -eq "No" } |
+Export-Csv "C:\Temp\missing-in-rmm.csv" -NoTypeInformation
