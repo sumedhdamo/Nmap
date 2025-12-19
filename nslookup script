@@ -1,0 +1,15 @@
+Import-Csv "C:\Temp\nmap-results.csv" |
+ForEach-Object {
+    $ip = $_.IP
+    try {
+        $ptr = Resolve-DnsName -Name $ip -Type PTR -ErrorAction Stop
+        $hostname = $ptr.NameHost.TrimEnd('.')
+    } catch {
+        $hostname = $_.Hostname
+    }
+
+    [PSCustomObject]@{
+        Hostname = $hostname
+        IP       = $ip
+    }
+} | Export-Csv "C:\Temp\nmap-results-with-dns.csv" -NoTypeInformation
